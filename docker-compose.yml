@@ -1,0 +1,28 @@
+services:
+  # Service 1: Your Java Application
+  backend:
+    build: .                          # Build the Dockerfile in the current directory
+    ports:
+      - "8080:8080"                   # Map localhost:8080 to container:8080
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/mydb
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+    depends_on:
+      - db                            # Wait for the DB to start before starting the app
+
+  # Service 2: PostgreSQL Database
+  db:
+    image: postgres:15-alpine         # Use the official Postgres image
+    environment:
+      - POSTGRES_DB=mydb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data # Persist data even if container stops
+
+# Define the volume for persistence
+volumes:
+  db_data:
